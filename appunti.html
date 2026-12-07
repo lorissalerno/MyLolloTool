@@ -252,7 +252,9 @@
     /* Visualizzatore: titolo e pulsanti sempre fissi, scorre solo il testo in verticale */
     #viewer .dialog { overflow: hidden; }
     #viewer .dialog h2, #viewer #v-tel, #viewer .actions { flex: none; }
-    #viewer #v-body { flex: 1 1 auto; min-height: 80px; overflow-x: hidden; overflow-y: auto; }
+    #viewer #v-body { flex: 1 1 auto; min-height: 80px; overflow-x: hidden; overflow-y: auto;
+      border: 1px solid #4B5563; border-radius: 10px; padding: 12px 14px; }
+    body.dark #viewer #v-body { border-color: #EEEEF0; }
     #v-body { font-size: 14px; line-height: 1.6; word-break: break-word; overflow-wrap: anywhere; min-width: 0; }
     #v-body pre { white-space: pre-wrap; word-break: break-word; overflow-wrap: anywhere; }
     #v-body img, #v-body table { max-width: 100%; height: auto; }
