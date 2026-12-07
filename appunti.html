@@ -1336,6 +1336,9 @@
     // ===== Visualizzatore (sola lettura, poi Modifica) =====
     const viewer = $('viewer');
     let viewId = null;
+    // Spunte nel visualizzatore: salvataggio immediato, ma la pagina dietro
+    // si ridisegna solo alla chiusura (niente sfarfallio a ogni click).
+    let viewDirty = false;
     function paintVPin() {
       const b = $('btn-vpin');
       if (!b) return;
@@ -1355,6 +1358,7 @@
       const a = appunti.find(x => x.id === id);
       if (!a) return;
       viewId = id;
+      viewDirty = false;
       const isTel = a.type === 'tel';
       $('v-title').textContent = a.title || t(isTel ? 'tagTel' : 'tagNote');
       const vTel = $('v-tel');
@@ -1403,7 +1407,8 @@
       else inp.removeAttribute('checked');
       a.html = doc.body.firstChild.innerHTML;
       a.updated = Date.now();
-      save(); render();
+      save();
+      viewDirty = true;
       $('v-date').textContent = fmtDate(a.updated);
       cb.closest('.todo')?.classList.toggle('done', cb.checked);
       e.stopPropagation();
@@ -1412,7 +1417,12 @@
     $('v-body').addEventListener('click', e => {
       if (e.target.closest('input[type="checkbox"]')) e.stopPropagation();
     });
-    function closeViewer() { viewId = null; viewer.hidden = true; viewer.classList.remove('fs'); }
+    function closeViewer() {
+      viewId = null;
+      viewer.hidden = true;
+      viewer.classList.remove('fs');
+      if (viewDirty) { viewDirty = false; render(); }
+    }
     $('btn-vclose').onclick = closeViewer;
     // Tutto schermo nel visualizzatore: SVG angoli in fuori/dentro
     function paintVFull() {
