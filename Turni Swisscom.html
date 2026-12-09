@@ -343,6 +343,7 @@ let MESI=['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno','Luglio','Agos
 let NOMI=['Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato','Domenica'];
 const pad=n=>String(n).padStart(2,'0');
 const hm=m=>pad(Math.floor(m/60))+':'+pad(m%60);
+const hmShort=m=>m%60===0?pad(Math.floor(m/60)):hm(m);
 const kParse=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(Date.UTC(y,m-1,d));};
 const kOf=d=>d.toISOString().slice(0,10);
 const kAdd=(k,n)=>{const d=kParse(k);d.setUTCDate(d.getUTCDate()+n);return kOf(d);};
@@ -881,9 +882,10 @@ function trackHTML(turn,a,b,c){
       let inn=`<span>${esc(lab)}</span>`;
       if(x.c==='pause'){const du=dur(x.e-x.s);inn=`<span data-f="${esc(lab)}" data-m="${esc(t('pauseFull',{d:du}))}" data-s="${esc(t('pauseShort',{d:du}))}">${esc(lab)}</span>`;}
       else if(multi.has(i)){inn='<span></span>';}
+      else{const labM=`${hm(x.s)}–${hm(x.e)}`, labS=`${hmShort(x.s)}–${hmShort(x.e)}`;inn=`<span data-f="${esc(lab)}" data-m="${esc(labM)}" data-s="${esc(labS)}">${esc(lab)}</span>`;}
       h+=`<div class="seg ${x.c}${tl?' nl':''}${tr?' nr':''}" style="left:${P(x.s)}%;width:${P(x.e)-P(x.s)}%" title="${esc(lab+det)}">${inn}</div>`;
     });
-    groups.forEach(g=>{ if(g.idx.length>1){ const gl=`${hm(g.s)} – ${hm(g.e)}`; h+=`<div class="grplab" style="left:${P(g.s)}%;width:${P(g.e)-P(g.s)}%" title="${esc(gl)}"><span>${esc(gl)}</span></div>`;} });
+    groups.forEach(g=>{ if(g.idx.length>1){ const gl=`${hm(g.s)} – ${hm(g.e)}`, glM=`${hm(g.s)}–${hm(g.e)}`, glS=`${hmShort(g.s)}–${hmShort(g.e)}`; h+=`<div class="grplab" style="left:${P(g.s)}%;width:${P(g.e)-P(g.s)}%" title="${esc(gl)}"><span data-f="${esc(gl)}" data-m="${esc(glM)}" data-s="${esc(glS)}">${esc(gl)}</span></div>`;} });
   }
   return `<div class="${c}">${h}</div>`;
 }
@@ -978,13 +980,18 @@ function render(){
   out.innerHTML=h;
   requestAnimationFrame(fitLabels);
 }
-function fitLabels(){document.querySelectorAll('.seg').forEach(s=>{const sp=s.firstElementChild; if(!sp)return;
+function fitLabels(){document.querySelectorAll('#out .seg').forEach(s=>{const sp=s.firstElementChild; if(!sp)return;
   if(sp.dataset.m&&s.closest('#out')){sp.textContent=sp.dataset.f; s.classList.remove('tiny');
     if(sp.scrollWidth>s.clientWidth-2)sp.textContent=sp.dataset.m;
     if(sp.scrollWidth>s.clientWidth-2)sp.textContent=sp.dataset.s;
     if(sp.scrollWidth>s.clientWidth-2)s.classList.add('tiny');}
   else{s.classList.remove('tiny'); if(sp.scrollWidth>s.clientWidth-2)s.classList.add('tiny');}});
-  document.querySelectorAll('.grplab').forEach(g=>{const sp=g.firstElementChild; if(!sp)return; g.classList.remove('tiny'); if(sp.scrollWidth>g.clientWidth-2)g.classList.add('tiny');});}
+  document.querySelectorAll('#out .grplab').forEach(g=>{const sp=g.firstElementChild; if(!sp)return;
+    if(sp.dataset.m){sp.textContent=sp.dataset.f; g.classList.remove('tiny');
+      if(sp.scrollWidth>g.clientWidth-2)sp.textContent=sp.dataset.m;
+      if(sp.scrollWidth>g.clientWidth-2)sp.textContent=sp.dataset.s;
+      if(sp.scrollWidth>g.clientWidth-2)g.classList.add('tiny');}
+    else{g.classList.remove('tiny'); if(sp.scrollWidth>g.clientWidth-2)g.classList.add('tiny');}});}
 
 function navUI(ks){
   const oggi=oggiK(), cur=monday(oggi);

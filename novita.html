@@ -59,6 +59,13 @@
   </header>
 
     <section class="entry">
+      <div class="entry-head"><strong>v1.11</strong><time>09/12/2026</time></div>
+      <ul>
+        <li><span class="tag">Turni</span><span data-t="e111a">Turni: gli orari dei turni stretti restano leggibili con formato corto (es. 08–12), prima sparivano su blu/arancione.</span></li>
+      </ul>
+    </section>
+
+    <section class="entry">
       <div class="entry-head"><strong>v1.10</strong><time>07/12/2026</time></div>
       <ul>
         <li><span class="tag">Appunti</span><span data-t="e110a">Appunti: tolti i fogli con scorrimento a destra/sinistra, le note lunghe scorrono di nuovo solo verso il basso.</span></li>
@@ -190,11 +197,15 @@
 
   <script>
     // Versione sito: aumentare di +0.01 solo una volta al giorno e solo con modifica funzionale (vedi AGENTS.md).
-    const SITE_VERSION = '1.10';
+    const SITE_VERSION = '1.11';
 
     const LANG_KEY = 'mylollotool-lang';
     const LANGS = ['it', 'de', 'fr', 'en'];
     const T = {
+      e111a: { it: 'Turni: gli orari dei turni stretti restano leggibili con formato corto (es. 08–12), prima sparivano su blu/arancione.',
+               de: 'Schichten: Zeiten schmaler Blöcke bleiben lesbar im Kurzformat (z. B. 08–12), vorher verschwanden sie auf Blau/Orange.',
+               fr: 'Gardes : les horaires des blocs étroits restent lisibles en format court (p. ex. 08–12), avant ils disparaissaient sur bleu/orange.',
+               en: 'Shifts: times on narrow blocks stay readable in short form (e.g. 08–12), previously hidden on blue/orange.' },
       e110a: { it: 'Appunti: tolti i fogli con scorrimento a destra/sinistra, le note lunghe scorrono di nuovo solo verso il basso.',
                de: 'Notizen: Blätter mit seitlichem Scrollen entfernt, lange Notizen scrollen wieder nur nach unten.',
                fr: 'Notes : feuilles à défilement latéral supprimées, les notes longues défilent à nouveau uniquement vers le bas.',
