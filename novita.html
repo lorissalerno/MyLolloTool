@@ -59,6 +59,13 @@
   </header>
 
     <section class="entry">
+      <div class="entry-head"><strong>v1.12</strong><time>11/12/2026</time></div>
+      <ul>
+        <li><span class="tag">Menu</span><span data-t="e112a">Menu: nuovo pulsante statistiche (icona grafico) di fianco alla lingua, apre le statistiche Umami su analytics.salernohub.net con utenti al giorno e pagine usate.</span></li>
+      </ul>
+    </section>
+
+    <section class="entry">
       <div class="entry-head"><strong>v1.11</strong><time>09/12/2026</time></div>
       <ul>
         <li><span class="tag">Turni</span><span data-t="e111a">Turni: gli orari dei turni stretti restano leggibili con formato corto (es. 08–12), prima sparivano su blu/arancione.</span></li>
@@ -198,11 +205,15 @@
 
   <script>
     // Versione sito: aumentare di +0.01 solo una volta al giorno e solo con modifica funzionale (vedi AGENTS.md).
-    const SITE_VERSION = '1.11';
+    const SITE_VERSION = '1.12';
 
     const LANG_KEY = 'mylollotool-lang';
     const LANGS = ['it', 'de', 'fr', 'en'];
     const T = {
+      e112a: { it: 'Menu: nuovo pulsante statistiche (icona grafico) di fianco alla lingua, apre le statistiche Umami su analytics.salernohub.net con utenti al giorno e pagine usate.',
+               de: 'Menü: neuer Statistik-Knopf (Diagramm-Symbol) neben der Sprache, öffnet die Umami-Statistik auf analytics.salernohub.net mit Nutzern pro Tag und genutzten Seiten.',
+               fr: 'Menu : nouveau bouton statistiques (icône graphique) à côté de la langue, ouvre les statistiques Umami sur analytics.salernohub.net avec utilisateurs par jour et pages utilisées.',
+               en: 'Menu: new statistics button (chart icon) next to the language, opens Umami stats on analytics.salernohub.net with daily users and used pages.' },
       e111a: { it: 'Turni: gli orari dei turni stretti restano leggibili con formato corto (es. 08–12), prima sparivano su blu/arancione.',
                de: 'Schichten: Zeiten schmaler Blöcke bleiben lesbar im Kurzformat (z. B. 08–12), vorher verschwanden sie auf Blau/Orange.',
                fr: 'Gardes : les horaires des blocs étroits restent lisibles en format court (p. ex. 08–12), avant ils disparaissaient sur bleu/orange.',

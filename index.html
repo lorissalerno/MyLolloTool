@@ -5,6 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" href="data:,">
   <title>MyLolloTool</title>
+  <!-- Statistiche Umami (privacy-first, senza cookie, niente banner).
+       1) Su https://analytics.salernohub.net crea il sito "MyLolloTool"
+          (dominio: lorissalerno.github.io → Tracking code).
+       2) Incolla il Website ID in UMAMI_WEBSITE_ID più sotto (cerca
+          UMAMI_WEBSITE_ID_DA_INCOLARE): lo script viene caricato solo se
+          l'ID è valorizzato.
+       3) Per statistiche senza login: sito → Impostazioni → Share URL →
+          Enable, poi incolla l'URL in UMAMI_SHARE_URL. -->
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body { height: 100%; font-family: system-ui, sans-serif; overflow: hidden; }
@@ -210,6 +218,17 @@
     #theme-toggle svg { width: 18px; height: 18px; }
     #theme-toggle:hover { background: rgba(0,0,0,.12); color: #111827; }
     body[data-mtheme="dark"] #theme-toggle:hover { background: rgba(255,255,255,.16); color: #fff; }
+    /* Pulsante statistiche: solo icona SVG, come il tema (46px, stessa riga di IT) */
+    #stats-btn {
+      flex: 0 0 46px; height: 42px; display: grid; place-items: center;
+      background: rgba(0,0,0,.07); border: 1px solid rgba(0,0,0,.09); color: #4B5563;
+    }
+    body[data-mtheme="dark"] #stats-btn {
+      background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.12); color: #cbd5e1;
+    }
+    #stats-btn svg { width: 18px; height: 18px; }
+    #stats-btn:hover { background: rgba(0,0,0,.12); color: #111827; }
+    body[data-mtheme="dark"] #stats-btn:hover { background: rgba(255,255,255,.16); color: #fff; }
     #lang-btn {
       flex: 1; height: 42px; display: flex; align-items: center; justify-content: center; gap: 7px;
       background: rgba(0,0,0,.07); border: 1px solid rgba(0,0,0,.09); color: #1F2937;
@@ -277,6 +296,9 @@
         <button id="lang-btn" type="button">
           <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
           <span id="lang-txt">IT</span>
+        </button>
+        <button id="stats-btn" type="button">
+          <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
         </button>
       </div>
     </div>
@@ -362,7 +384,7 @@
     const menuLinks = document.getElementById('menu-links');
     const menuEditBtn = document.getElementById('menu-edit');
     // Versione sito: +0.01 solo una volta al giorno con modifica funzionale (vedi AGENTS.md + novita.html).
-    const SITE_VERSION = '1.11';
+    const SITE_VERSION = '1.12';
     const NEWS_SEEN_KEY = 'mylollotool-novita-seen';
     const changelogLink = document.getElementById('changelog-link');
     const changelogTxt = document.getElementById('changelog-txt');
@@ -382,7 +404,7 @@
       show:     { it: 'Mostra', de: 'Einblenden', fr: 'Afficher', en: 'Show' },
       hide:     { it: 'Nascondi', de: 'Ausblenden', fr: 'Masquer', en: 'Hide' },
       drag:     { it: 'Trascina per spostare', de: 'Zum Verschieben ziehen', fr: 'Glisser pour déplacer', en: 'Drag to reorder' },
-      group:    { it: 'Tema e lingua', de: 'Design und Sprache', fr: 'Thème et langue', en: 'Theme and language' },
+      group:    { it: 'Tema, lingua e statistiche', de: 'Design, Sprache und Statistik', fr: 'Thème, langue et statistiques', en: 'Theme, language and statistics' },
       backup:   { it: 'Backup', de: 'Backup', fr: 'Sauvegarde', en: 'Backup' },
       restore:  { it: 'Ripristina', de: 'Wiederherstellen', fr: 'Restaurer', en: 'Restore' },
       backupTitle: { it: 'Scarica backup unico di tutte le pagine (.json)', de: 'Gesamt-Backup aller Seiten laden (.json)', fr: 'Télécharger la sauvegarde unique (.json)', en: 'Download full backup of all pages (.json)' },
@@ -397,6 +419,7 @@
       frame:    { it: 'Contenuto', de: 'Inhalt', fr: 'Contenu', en: 'Content' },
       theme:    { it: 'Cambia tema', de: 'Thema wechseln', fr: 'Changer de thème', en: 'Toggle theme' },
       lang:     { it: 'Cambia lingua', de: 'Sprache wechseln', fr: 'Changer de langue', en: 'Change language' },
+      stats:    { it: 'Apri le statistiche di utilizzo', de: 'Nutzungsstatistik öffnen', fr: 'Ouvrir les statistiques d’utilisation', en: 'Open usage statistics' },
     };
     let curLang = 'it';
     function mt(key) {
@@ -415,6 +438,38 @@
     };
     const langBtn = document.getElementById('lang-btn');
     const langTxt = document.getElementById('lang-txt');
+    const statsBtn = document.getElementById('stats-btn');
+    // ===== Statistiche Umami su analytics.salernohub.net =====
+    // INCOLLA QUI i valori dal tuo Umami (sito → Modifica/Impostazioni):
+    // - UMAMI_WEBSITE_ID: Tracking code del sito "MyLolloTool".
+    // - UMAMI_SHARE_URL: sito → Share URL → Enable (pubblico, senza login).
+    //   Se vuoto, il pulsante apre la dashboard privata (serve login).
+    const UMAMI_DASHBOARD_URL = 'https://analytics.salernohub.net';
+    const UMAMI_SHARE_URL = ''; // es. 'https://analytics.salernohub.net/share/XXXX/mysite'
+    const UMAMI_WEBSITE_ID = 'UMAMI_WEBSITE_ID_DA_INCOLARE';
+    (function loadUmami() {
+      if (!UMAMI_WEBSITE_ID || UMAMI_WEBSITE_ID.includes('DA_INCOLARE')) return;
+      const s = document.createElement('script');
+      s.defer = true;
+      s.src = 'https://analytics.salernohub.net/script.js';
+      s.setAttribute('data-website-id', UMAMI_WEBSITE_ID);
+      document.head.appendChild(s);
+    })();
+    function umamiTrackTool(id, title) {
+      // Umami traccia già l'hash (#lollotool…) da solo; inviamo anche un
+      // pageview pulito /#id così in dashboard vedi subito quale pagina usano
+      // ogni giorno, senza iframe né query sporche.
+      try {
+        if (window.umami && UMAMI_WEBSITE_ID && !UMAMI_WEBSITE_ID.includes('DA_INCOLARE')) {
+          window.umami.track({ url: '/#' + id, title: title || document.title });
+        }
+      } catch (e) {}
+    }
+    if (statsBtn) {
+      statsBtn.addEventListener('click', () => {
+        window.open(UMAMI_SHARE_URL || UMAMI_DASHBOARD_URL, '_blank', 'noopener');
+      });
+    }
     function paintMenuEdit() {
       menuEditBtn.title = menuEditing ? mt('editDone') : mt('editMenu');
     }
@@ -430,6 +485,7 @@
       changelogLink.title = mt('newsTitle');
       paintMenuEdit();
       themeToggle.title = mt('theme');
+      if (statsBtn) statsBtn.title = mt('stats');
       paintBackup();
       renderMenu();
       loadPage(location.hash); // aggiorna titolo documento con etichetta tradotta
@@ -583,6 +639,7 @@
         links.forEach(a => a.classList.remove('active'));
         changelogLink.classList.add('active');
         document.title = 'MyLolloTool – ' + changelogTxt.textContent.trim();
+        umamiTrackTool('novita', document.title);
         return;
       }
       const vis = visibleLinks();
@@ -592,6 +649,7 @@
       links.forEach(a => a.classList.toggle('active', a === link));
       changelogLink.classList.remove('active');
       document.title = 'MyLolloTool – ' + link.textContent.trim();
+      umamiTrackTool(link.getAttribute('href').slice(1), document.title);
     }
 
     window.addEventListener('hashchange', () => loadPage(location.hash));
