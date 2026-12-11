@@ -6,13 +6,8 @@
   <link rel="icon" href="data:,">
   <title>MyLolloTool</title>
   <!-- Statistiche Umami (privacy-first, senza cookie, niente banner).
-       1) Su https://analytics.salernohub.net crea il sito "MyLolloTool"
-          (dominio: lorissalerno.github.io → Tracking code).
-       2) Incolla il Website ID in UMAMI_WEBSITE_ID più sotto (cerca
-          UMAMI_WEBSITE_ID_DA_INCOLARE): lo script viene caricato solo se
-          l'ID è valorizzato.
-       3) Per statistiche senza login: sito → Impostazioni → Share URL →
-          Enable, poi incolla l'URL in UMAMI_SHARE_URL. -->
+       Tracciamento con Website ID sotto; il pulsante apre lo Share URL
+       pubblico https://analytics.salernohub.net/share/WqxxYt0NaAbrGv7Z -->
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body { height: 100%; font-family: system-ui, sans-serif; overflow: hidden; }
@@ -419,8 +414,7 @@
       frame:    { it: 'Contenuto', de: 'Inhalt', fr: 'Contenu', en: 'Content' },
       theme:    { it: 'Cambia tema', de: 'Thema wechseln', fr: 'Changer de thème', en: 'Toggle theme' },
       lang:     { it: 'Cambia lingua', de: 'Sprache wechseln', fr: 'Changer de langue', en: 'Change language' },
-      stats:    { it: 'Apri le statistiche integrate', de: 'Integrierte Statistik öffnen', fr: 'Ouvrir les statistiques intégrées', en: 'Open integrated statistics' },
-      statsPage:{ it: 'Statistiche', de: 'Statistik', fr: 'Statistiques', en: 'Statistics' },
+      stats:    { it: 'Apri le statistiche di utilizzo (Umami)', de: 'Nutzungsstatistik öffnen (Umami)', fr: 'Ouvrir les statistiques d’utilisation (Umami)', en: 'Open usage statistics (Umami)' },
     };
     let curLang = 'it';
     function mt(key) {
@@ -441,11 +435,10 @@
     const langTxt = document.getElementById('lang-txt');
     const statsBtn = document.getElementById('stats-btn');
     // ===== Statistiche Umami su analytics.salernohub.net =====
-    // Tracciamento pageview: incolla il Website ID del sito "MyLolloTool".
-    // La pagina integrata "statistiche.html" ha la sua config (UMAMI_SHARE_SLUG):
-    // sito → Share URL → Add/Save, poi incolla lo slug lì dentro.
+    // Tracciamento pageview con il Website ID del sito "MyLolloTool".
+    // Il pulsante apre lo Share URL pubblico in una nuova scheda.
     const UMAMI_WEBSITE_ID = 'f55856bf-f464-4425-92c5-89d8ee1b51ce';
-    const STATS_SRC = 'statistiche.html';
+    const UMAMI_SHARE_URL = 'https://analytics.salernohub.net/share/WqxxYt0NaAbrGv7Z';
     (function loadUmami() {
       if (!UMAMI_WEBSITE_ID || UMAMI_WEBSITE_ID.includes('DA_INCOLARE')) return;
       const s = document.createElement('script');
@@ -466,9 +459,9 @@
     }
     if (statsBtn) {
       statsBtn.addEventListener('click', () => {
-        // Pagina integrata nel sito (niente scheda Umami separata)
-        if (location.hash !== '#statistiche') location.hash = '#statistiche';
-        else loadPage('#statistiche');
+        // Link share Umami diretto in nuova scheda (funziona anche se
+        // la rete blocca le chiamate API integrate nella pagina)
+        window.open(UMAMI_SHARE_URL, '_blank', 'noopener');
         setMenu(false);
       });
     }
@@ -642,14 +635,6 @@
         changelogLink.classList.add('active');
         document.title = 'MyLolloTool – ' + changelogTxt.textContent.trim();
         umamiTrackTool('novita', document.title);
-        return;
-      }
-      if (hash === '#statistiche') {
-        if (frame.getAttribute('src') !== STATS_SRC) frame.src = STATS_SRC;
-        links.forEach(a => a.classList.remove('active'));
-        changelogLink.classList.remove('active');
-        document.title = 'MyLolloTool – ' + mt('statsPage');
-        umamiTrackTool('statistiche', document.title);
         return;
       }
       const vis = visibleLinks();
