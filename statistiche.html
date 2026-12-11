@@ -182,10 +182,14 @@
                  en: ['Umami → Websites → Edit on “MyLolloTool” → Share URL → Add/Save.',
                       'Copy the slug: <code>/share/SLUG/name</code>.',
                       'Paste it into <code>UMAMI_SHARE_SLUG</code> at the top of <code>statistiche.html</code>, commit + push.'] },
-      err:     { it: 'Dati non caricati (rete, ad-block o share disabilitato).',
-                 de: 'Daten nicht geladen (Netz, Ad-Block oder Share deaktiviert).',
-                 fr: 'Données non chargées (réseau, ad-block ou partage désactivé).',
-                 en: 'Data not loaded (network, ad-block or share disabled).' },
+      err:     { it: 'Dati non caricati (share disabilitata o risposta inattesa). Riprova o apri in Umami.',
+                 de: 'Daten nicht geladen (Share deaktiviert oder unerwartete Antwort). Erneut versuchen oder in Umami öffnen.',
+                 fr: 'Données non chargées (partage désactivé ou réponse inattendue). Réessaie ou ouvre dans Umami.',
+                 en: 'Data not loaded (share disabled or unexpected response). Retry or open in Umami.' },
+      errNet:   { it: 'Il tuo browser o la rete blocca analytics.salernohub.net (ad-block o filtro aziendale): per i grafici integrati disattiva l’ad-block su questo sito o collegati da un’altra rete. Intanto usa il pulsante Umami.',
+                 de: 'Dein Browser oder Netz blockiert analytics.salernohub.net (Ad-Block oder Firmenfilter): für die integrierten Diagramme Ad-Block auf dieser Seite deaktivieren oder ein anderes Netz verwenden. Solange nutze den Umami-Knopf.',
+                 fr: 'Ton navigateur ou réseau bloque analytics.salernohub.net (ad-block ou filtre d’entreprise) : pour les graphiques intégrés, désactive l’ad-block sur ce site ou utilise un autre réseau. En attendant, utilise le bouton Umami.',
+                 en: 'Your browser or network blocks analytics.salernohub.net (ad-block or corporate filter): for the integrated charts, disable ad-block on this site or use another network. Meanwhile use the Umami button.' },
       noData:  { it: 'Nessun dato in questo periodo.', de: 'Keine Daten in diesem Zeitraum.',
                  fr: 'Aucune donnée sur cette période.', en: 'No data in this period.' },
     };
@@ -214,7 +218,7 @@
         if (typeof v === 'string') el.innerHTML = v;
       });
       paintSetup();
-      if (errbox && !errbox.hidden) errbox.textContent = t('err');
+      if (errbox && !errbox.hidden) errbox.textContent = t(lastErr || 'err');
       renderLast();
     }
     function paintSetup() {
@@ -270,6 +274,7 @@
     };
 
     let lastData = null;
+    let lastErr = null; // 'err' | 'errNet' | null
     function openShare() { window.open(sharePageUrl(), '_blank', 'noopener'); }
     $('openUmami').onclick = openShare;
     $('openUmami2').onclick = openShare;
@@ -408,6 +413,7 @@
 
     async function load() {
       errbox.hidden = true;
+      lastErr = null;
       statusEl.textContent = t('loading');
       paintSetup();
       if (!isConfigured()) {
@@ -430,8 +436,16 @@
         renderLast();
         statusEl.textContent = t('updated');
       } catch (e) {
+        // Diagnosi: /api/share è una GET semplice (niente preflight). Se fallisce
+        // anche lei, l'host è bloccato da ad-block o filtro di rete; altrimenti
+        // è solo la chiamata autenticata a essere fermata.
+        lastErr = 'err';
+        try {
+          const probe = await fetch(UMAMI_HOST + '/api/share/' + encodeURIComponent(UMAMI_SHARE_SLUG), { headers: { 'Accept': 'application/json' } });
+          if (!probe.ok) lastErr = 'errNet';
+        } catch (x) { lastErr = 'errNet'; }
         errbox.hidden = false;
-        errbox.textContent = t('err');
+        errbox.textContent = t(lastErr);
         statusEl.textContent = '';
       }
     }
