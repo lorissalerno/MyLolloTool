@@ -419,7 +419,8 @@
       frame:    { it: 'Contenuto', de: 'Inhalt', fr: 'Contenu', en: 'Content' },
       theme:    { it: 'Cambia tema', de: 'Thema wechseln', fr: 'Changer de thème', en: 'Toggle theme' },
       lang:     { it: 'Cambia lingua', de: 'Sprache wechseln', fr: 'Changer de langue', en: 'Change language' },
-      stats:    { it: 'Apri le statistiche di utilizzo', de: 'Nutzungsstatistik öffnen', fr: 'Ouvrir les statistiques d’utilisation', en: 'Open usage statistics' },
+      stats:    { it: 'Apri le statistiche integrate', de: 'Integrierte Statistik öffnen', fr: 'Ouvrir les statistiques intégrées', en: 'Open integrated statistics' },
+      statsPage:{ it: 'Statistiche', de: 'Statistik', fr: 'Statistiques', en: 'Statistics' },
     };
     let curLang = 'it';
     function mt(key) {
@@ -440,13 +441,11 @@
     const langTxt = document.getElementById('lang-txt');
     const statsBtn = document.getElementById('stats-btn');
     // ===== Statistiche Umami su analytics.salernohub.net =====
-    // INCOLLA QUI i valori dal tuo Umami (sito → Modifica/Impostazioni):
-    // - UMAMI_WEBSITE_ID: Tracking code del sito "MyLolloTool".
-    // - UMAMI_SHARE_URL: sito → Share URL → Enable (pubblico, senza login).
-    //   Se vuoto, il pulsante apre la dashboard privata (serve login).
-    const UMAMI_DASHBOARD_URL = 'https://analytics.salernohub.net';
-    const UMAMI_SHARE_URL = ''; // es. 'https://analytics.salernohub.net/share/XXXX/mysite'
+    // Tracciamento pageview: incolla il Website ID del sito "MyLolloTool".
+    // La pagina integrata "statistiche.html" ha la sua config (UMAMI_SHARE_SLUG):
+    // sito → Share URL → Add/Save, poi incolla lo slug lì dentro.
     const UMAMI_WEBSITE_ID = 'UMAMI_WEBSITE_ID_DA_INCOLARE';
+    const STATS_SRC = 'statistiche.html';
     (function loadUmami() {
       if (!UMAMI_WEBSITE_ID || UMAMI_WEBSITE_ID.includes('DA_INCOLARE')) return;
       const s = document.createElement('script');
@@ -467,7 +466,10 @@
     }
     if (statsBtn) {
       statsBtn.addEventListener('click', () => {
-        window.open(UMAMI_SHARE_URL || UMAMI_DASHBOARD_URL, '_blank', 'noopener');
+        // Pagina integrata nel sito (niente scheda Umami separata)
+        if (location.hash !== '#statistiche') location.hash = '#statistiche';
+        else loadPage('#statistiche');
+        setMenu(false);
       });
     }
     function paintMenuEdit() {
@@ -640,6 +642,14 @@
         changelogLink.classList.add('active');
         document.title = 'MyLolloTool – ' + changelogTxt.textContent.trim();
         umamiTrackTool('novita', document.title);
+        return;
+      }
+      if (hash === '#statistiche') {
+        if (frame.getAttribute('src') !== STATS_SRC) frame.src = STATS_SRC;
+        links.forEach(a => a.classList.remove('active'));
+        changelogLink.classList.remove('active');
+        document.title = 'MyLolloTool – ' + mt('statsPage');
+        umamiTrackTool('statistiche', document.title);
         return;
       }
       const vis = visibleLinks();
