@@ -59,6 +59,13 @@
   </header>
 
     <section class="entry">
+      <div class="entry-head"><strong>v1.13</strong><time>15/12/2026</time></div>
+      <ul>
+        <li><span class="tag">Antistress</span><span data-t="e113a">Antistress: nuova pagina Metamorfosi, anelli di luce che cambiano forma piano (tocca una forma per cambiare colore, tocca lo sfondo per crearne una nuova).</span></li>
+      </ul>
+    </section>
+
+    <section class="entry">
       <div class="entry-head"><strong>v1.12</strong><time>11/12/2026</time></div>
       <ul>
         <li><span class="tag">Menu</span><span data-t="e112a">Menu: nuovo pulsante statistiche (icona grafico) di fianco alla lingua, apre in una nuova scheda le statistiche Umami (utenti al giorno e pagine più usate).</span></li>
@@ -205,11 +212,15 @@
 
   <script>
     // Versione sito: aumentare di +0.01 solo una volta al giorno e solo con modifica funzionale (vedi AGENTS.md).
-    const SITE_VERSION = '1.12';
+    const SITE_VERSION = '1.13';
 
     const LANG_KEY = 'mylollotool-lang';
     const LANGS = ['it', 'de', 'fr', 'en'];
     const T = {
+      e113a: { it: 'Antistress: nuova pagina Metamorfosi, anelli di luce che cambiano forma piano (tocca una forma per cambiare colore, tocca lo sfondo per crearne una nuova).',
+               de: 'Antistress: neue Seite Metamorphose, Lichtringe wechseln langsam die Form (Form antippen für neue Farbe, Hintergrund antippen für eine neue Form).',
+               fr: 'Antistress : nouvelle page Métamorphose, anneaux de lumière qui changent lentement de forme (touche une forme pour changer de couleur, le fond pour en créer une nouvelle).',
+               en: 'Antistress: new Metamorphosis page, rings of light slowly changing shape (tap a shape to change its color, tap the background to create a new one).' },
       e112a: { it: 'Menu: nuovo pulsante statistiche (icona grafico) di fianco alla lingua, apre in una nuova scheda le statistiche Umami (utenti al giorno e pagine più usate).',
                de: 'Menü: neuer Statistik-Knopf (Diagramm-Symbol) neben der Sprache, öffnet die Umami-Statistik in einem neuen Tab (Nutzer pro Tag und meistgenutzte Seiten).',
                fr: 'Menu : nouveau bouton statistiques (icône graphique) à côté de la langue, ouvre les statistiques Umami dans un nouvel onglet (utilisateurs par jour et pages les plus utilisées).',
